@@ -8,7 +8,7 @@ namespace OriginalCircuit.Altium.Models.Pcb;
 /// Implementation of a PCB document (.PcbDoc file).
 /// Contains flat lists of primitives organized by type.
 /// </summary>
-public sealed class PcbDocument : IPcbDocument
+public sealed partial class PcbDocument : IPcbDocument
 {
     /// <summary>
     /// Diagnostics collected during file reading (warnings about skipped records, parse errors, etc.).

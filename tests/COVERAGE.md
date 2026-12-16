@@ -1,6 +1,6 @@
 # Property Coverage Report
 
-Generated: 2026-06-19 09:47 UTC
+Generated: 2026-09-24 21:28 UTC
 
 ## PCB Primitive Types
 

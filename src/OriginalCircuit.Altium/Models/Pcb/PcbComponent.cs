@@ -416,6 +416,15 @@ public sealed class PcbComponent : IPcbComponent
     public List<PcbPrimitiveUniqueId> PrimitiveUniqueIds { get; } = new();
 
     /// <summary>
+    /// The component's parameter groups from the document's <c>PrimitiveParameters</c> storage (the Footprint,
+    /// System and user groups; the System group carries the Altium 365 <c>Component.VaultGUID</c> /
+    /// <c>ItemGUID</c> / <c>RevisionGUID</c> links). Attached on load, copied by
+    /// <see cref="PcbDocument.Instantiate"/>, and written back for the final component order by
+    /// <see cref="PcbDocument.RebuildPrimitiveParameters"/>.
+    /// </summary>
+    public List<PcbComponentParameterGroup> ParameterGroups { get; } = new();
+
+    /// <summary>
     /// Additional parameters from the Parameters stream that are not modeled as typed properties.
     /// Preserved for round-trip fidelity.
     /// </summary>

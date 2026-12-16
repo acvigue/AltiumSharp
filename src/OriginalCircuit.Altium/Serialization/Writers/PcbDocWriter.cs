@@ -67,6 +67,7 @@ public sealed class PcbDocWriter
     /// <remarks>This instance is stateless and thread-safe.</remarks>
     public void Write(PcbDocument document, Stream stream, CancellationToken cancellationToken = default)
     {
+        if (document.NormalizeOnSave) document.NormalizeForSave();
         using var cf = CompoundFileAccessor.Create();
 
         WriteFileHeader(cf, document);

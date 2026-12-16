@@ -390,7 +390,7 @@ public sealed class PcbLibWriter
     // Reassembles a region's nested parameter block in Altium's canonical key order (no leading '|'),
     // from the region's typed fields. Optional keys (KEEPOUTRESTRICTIONS, PADINDEX) are emitted only
     // when present; any forward-compat AdditionalParameters follow.
-    private static string BuildRegionParamText(PcbRegion region)
+    internal static string BuildRegionParamText(PcbRegion region)
     {
         var ci = System.Globalization.CultureInfo.InvariantCulture;
         var pairs = new List<KeyValuePair<string, string>>();
@@ -429,7 +429,7 @@ public sealed class PcbLibWriter
     // Reassembles a component-body nested parameter block in Altium's canonical key order (no leading
     // '|'), from typed fields. Reproduces the duplicate ARCRESOLUTION key, the MODEL.* placement block,
     // and the model-type-dependent tail (MODELSOURCE for linked models, EXTRUDED.MIN/MAXZ for extruded).
-    private static string BuildComponentBodyParamText(PcbComponentBody body)
+    internal static string BuildComponentBodyParamText(PcbComponentBody body)
     {
         var ci = System.Globalization.CultureInfo.InvariantCulture;
         var pairs = new List<KeyValuePair<string, string>>();

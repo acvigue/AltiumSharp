@@ -151,6 +151,7 @@ public sealed class PcbDocReader
         ReadAdditionalStreams(accessor, document);
 
         document.Diagnostics = _diagnostics;
+        document.AttachSideTables();
         return document;
     }
 

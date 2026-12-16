@@ -276,6 +276,14 @@ public sealed class PcbRegion : IPcbRegion
     /// <summary>Owning pad index (the optional <c>PADINDEX</c> key); null when absent.</summary>
     public int? PadIndex { get; set; }
 
+    /// <summary>
+    /// The pad this region belongs to when it is a custom pad shape (resolved from <see cref="PadIndex"/> on load).
+    /// When set, the writer derives <see cref="PadIndex"/> from the pad's current position in
+    /// <see cref="PcbDocument.Pads"/> and places the region after all free regions, which is where Altium
+    /// keeps pad-owned regions: Altium stops reading the region storages after the first pad-owned record.
+    /// </summary>
+    public PcbPad? OwnerPad { get; set; }
+
     /// <summary>Object kind token on layer-stack regions (the optional <c>OBJECTKIND</c> key, e.g. <c>BoardRegion</c>); null when absent.</summary>
     public string? ObjectKind { get; set; }
 

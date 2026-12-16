@@ -80,6 +80,68 @@ public sealed class PcbShapeBasedRegion : IPrimitive
     }
     /// <summary>Outline vertices (the last is the closing vertex; <c>count</c> on disk is N-1).</summary>
     public List<PcbExtendedVertex> Outline { get; } = new();
+
+    /// <summary>
+    /// Builds the shape-based twin of a plain region: same header, same parameter text, straight vertices with
+    /// the outline closed (Altium stores the first vertex again at the end). Altium displays regions only through
+    /// this storage, so every <see cref="PcbRegion"/> needs one; <see cref="PcbDocument.SyncShapeBasedRegions"/>
+    /// maintains them.
+    /// </summary>
+    public static PcbShapeBasedRegion FromRegion(PcbRegion region)
+    {
+        ArgumentNullException.ThrowIfNull(region);
+        var s = new PcbShapeBasedRegion
+        {
+            TypeByte = 0x0B, Layer = (byte)region.Layer, NetIndex = region.NetIndex, PolygonIndex = region.PolygonIndex,
+            ComponentIndex = region.ComponentIndex < 0 ? (ushort)0xFFFF : (ushort)region.ComponentIndex,
+        };
+        var flags = Serialization.PcbBinaryConstants.MergeFlags(region.RawFlags,
+            Serialization.Writers.PcbLibWriter.EncodeFlags(region.IsLocked, region.IsTentingTop, region.IsTentingBottom, region.IsKeepout));
+        s.Flags1 = (byte)(flags & 0xFF); s.Flags2 = (byte)(flags >> 8);
+        s.SetPropertiesText(Serialization.Writers.PcbLibWriter.BuildRegionParamText(region));
+        FillStraightOutline(s, region.Outline.Select(p => (p.X.ToRaw(), p.Y.ToRaw())));
+        foreach (var hole in region.Holes) s.Holes.Add(hole.Select(p => ((double)p.X.ToRaw(), (double)p.Y.ToRaw())).ToList());
+        return s;
+    }
+
+    /// <summary>Builds the shape-based twin of a 3D body outline (ShapeBasedComponentBodies6).</summary>
+    public static PcbShapeBasedRegion FromComponentBody(PcbComponentBody body)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        var s = new PcbShapeBasedRegion
+        {
+            TypeByte = 0x0C, Layer = Serialization.Writers.PcbLibWriter.LayerNameToByte(body.LayerName), NetIndex = body.NetIndex,
+            ComponentIndex = body.ComponentIndex < 0 ? (ushort)0xFFFF : (ushort)body.ComponentIndex,
+        };
+        var flags = Serialization.Writers.PcbLibWriter.EncodeFlags(body.IsLocked, body.IsTentingTop, body.IsTentingBottom, body.IsKeepout);
+        s.Flags1 = (byte)(flags & 0xFF); s.Flags2 = (byte)(flags >> 8);
+        s.SetPropertiesText(Serialization.Writers.PcbLibWriter.BuildComponentBodyParamText(body));
+        FillStraightOutline(s, body.Outline.Select(p => (p.X.ToRaw(), p.Y.ToRaw())));
+        return s;
+    }
+
+    internal void SetPropertiesText(string text)
+    {
+        Properties.Clear();
+        foreach (var seg in text.TrimStart('|').Split('|'))
+        {
+            if (seg.Length == 0) continue;
+            int e = seg.IndexOf('=');
+            Properties.Add(e < 0 ? new KeyValuePair<string, string?>(seg, null) : new KeyValuePair<string, string?>(seg[..e], seg[(e + 1)..]));
+        }
+        PropsInnerNulls = 1; PropsHasTrailingNull = false;
+    }
+
+    static void FillStraightOutline(PcbShapeBasedRegion s, IEnumerable<(int X, int Y)> points)
+    {
+        s.Outline.Clear();
+        (int X, int Y)? first = null; (int X, int Y) last = default;
+        foreach (var p in points) { first ??= p; last = p; s.Outline.Add(new PcbExtendedVertex { X = p.X, Y = p.Y }); }
+        if (first is { } f && (f.X != last.X || f.Y != last.Y)) s.Outline.Add(new PcbExtendedVertex { X = f.X, Y = f.Y });
+    }
+
+    /// <summary>True when any vertex is an arc (the twin carries geometry the plain region cannot).</summary>
+    public bool HasArcs => Outline.Any(v => v.IsRoundRaw != 0);
     /// <summary>Hole contours (simple x/y double vertices).</summary>
     public List<List<(double X, double Y)>> Holes { get; } = new();
 
